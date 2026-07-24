@@ -1,0 +1,15 @@
+timeout: 5  # 0 = блокировка навсегда
+
+triggers:
+  - type: ftp
+    host: "0.0.0.0"
+    port: 21
+    banner: "220 (vsFTPd 3.0.3)\r\n"
+    ban_on_nmap: false  # true = банить сканеры Nmap, false = отдавать баннер и НЕ банить
+
+alert_handlers:
+  - type: commandline
+    block_command: "iptables -A INPUT -s $IP -j DROP"
+    unblock_command: "iptables -D INPUT -s $IP -j DROP"
+    action_command: "echo '$DATE: Ban for $IP' >> bans.log"
+    rules_file: "banned_rules.sh"
