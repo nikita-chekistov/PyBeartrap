@@ -1,15 +1,21 @@
-timeout: 5  # 0 = блокировка навсегда
+# This file defines what triggers beartrap and how it handles the alerts
+
+# By default only includes FTP module (for now)
+
+# 0 - ban indefinitely
+# any other number - unban after X seconds. Useful for testing
+timeout: 5
 
 triggers:
   - type: ftp
     host: "0.0.0.0"
     port: 21
     banner: "220 (vsFTPd 3.0.3)\r\n"
-    ban_on_nmap: false  # true = банить сканеры Nmap, false = отдавать баннер и НЕ банить
+    ban_on_nmap: false  # if set on true will ban on nmap banner requests. false lets it slide
 
 alert_handlers:
   - type: commandline
     block_command: "iptables -A INPUT -s $IP -j DROP"
     unblock_command: "iptables -D INPUT -s $IP -j DROP"
-    action_command: "echo '$DATE: Ban for $IP' >> bans.log"
-    rules_file: "banned_rules.sh"
+    action_command: "echo '$DATE: Ban for $IP' >> bans.log" # see handlers/commandline.py for $DATE
+    rules_file: "banned_rules.sh" # bash script file generated with iptable rules. Useful when you restart your machine to reapply rules

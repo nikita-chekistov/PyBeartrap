@@ -15,7 +15,6 @@ logger = logging.getLogger("BearTrap")
 class BearTrap:
     def __init__(self, config: dict):
         self.config = config
-        # Если timeout не указан или равен 0 — бан будет бессрочным
         self.timeout = config.get("timeout", 0)
         self.blocked_addresses = set()
         self.handlers = []
@@ -32,22 +31,22 @@ class BearTrap:
                 self.triggers.append(FTPTrigger(t_cfg, self.got_alert))
 
     async def got_alert(self, ip: str):
-        # Защита от повторной блокировки уже забаненного IP
+        # Dont ban multiple times in case of series of requests
         if ip in self.blocked_addresses:
             return
 
         self.blocked_addresses.add(ip)
 
-        # 1. Активируем блокировку через все обработчики
+        # Lets ban this fella
         for h in self.handlers:
             await h.handle_alert(ip)
 
-        # 2. Если timeout > 0, планируем разблокировку. Если 0 — бан вечный!
+        # See timeout in config.yaml
         if self.timeout > 0:
-            logger.info(f"⏳ Разблокировка {ip} запланирована через {self.timeout} сек.")
+            logger.info(f"⏳ Unbanning {ip} in {self.timeout} seconds.")
             asyncio.create_task(self._schedule_unblock(ip))
         else:
-            logger.info(f"⛔ IP {ip} заблокирован бессрочно (timeout = 0).")
+            logger.info(f"⛔ IP {ip} permanently banned.")
 
     async def _schedule_unblock(self, ip: str):
         await asyncio.sleep(self.timeout)
@@ -70,9 +69,9 @@ class BearTrap:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="BearTrap v0.3 (Python Edition)")
-    parser.add_argument("-c", "--config", required=True, help="Путь к YAML-конфигу")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Подробный вывод")
+    parser = argparse.ArgumentParser(description="PyBearTrap v0.3")
+    parser.add_argument("-c", "--config", required=True, help="Path to the config file")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
     args = parser.parse_args()
 
     if args.verbose:
@@ -86,7 +85,7 @@ def main():
     try:
         asyncio.run(app.run())
     except KeyboardInterrupt:
-        logger.info("Работа BearTrap завершена пользователем.")
+        logger.info("Goo dby e wor ld.")
 
 if __name__ == "__main__":
     main()

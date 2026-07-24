@@ -1,0 +1,24 @@
+[Unit]
+Description=PyBearTrap Network Defense Utility (Python Honeypot)
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+
+# CORRECT THIS TO YOUR VENV
+WorkingDirectory=/root/PyBeartrap
+
+# CORRECT THIS TO YOUR VENV
+ExecStart=/usr/bin/python3 /root/PyBeartrap/beartrap.py -c /root/PyBeartrap/config.yaml
+
+Restart=always
+RestartSec=5s
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=beartrap
+
+[Install]
+WantedBy=multi-user.target
