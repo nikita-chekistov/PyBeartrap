@@ -38,22 +38,6 @@ class CommandlineHandler:
             logger.debug(f"Command executed: {cmd}")
         except Exception as e:
             logger.error(f"Error while executing command '{cmd}': {e}")
-    async def _run_command(self, template: str, ip: str):
-        if not template:
-            return
-        sanitized_ip = self.sanitize_ip(ip)
-        cmd = template.replace("$IP", sanitized_ip)
-        
-        try:
-            proc = await asyncio.create_subprocess_shell(
-                cmd,
-                stdout=asyncio.subprocess.DEVNULL,
-                stderr=asyncio.subprocess.DEVNULL
-            )
-            await proc.communicate()
-            logger.debug(f"Command executed: {cmd}")
-        except Exception as e:
-            logger.error(f"Error while executing command '{cmd}': {e}")
 
     async def handle_alert(self, ip: str):
         logger.warning(f"🚨 BANNING IP: {ip}")

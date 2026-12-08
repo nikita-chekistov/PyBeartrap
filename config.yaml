@@ -1,6 +1,6 @@
 # This file defines what triggers beartrap and how it handles the alerts
 
-# By default only includes FTP module (for now)
+# Triggers that are listening. Each one emulates a service.
 
 # 0 - ban indefinitely
 # any other number - unban after X seconds. Useful for testing
@@ -12,6 +12,38 @@ triggers:
     port: 21
     banner: "220 (vsFTPd 3.0.3)\r\n"
     ban_on_nmap: false  # if set on true will ban on nmap banner requests. false lets it slide
+
+  - type: telnet
+    host: "0.0.0.0"
+    port: 23
+    banner: "Ubuntu 22.04 LTS"
+    hostname: "localhost"  # shown as "<hostname> login:"
+    ban_on_nmap: false  # true bans clients that start telnet option negotiation
+
+  - type: ssh
+    host: "0.0.0.0"
+    port: 22
+    banner: "SSH-2.0-OpenSSH_8.9p1"   # protocol banner sent to the client
+    auth_banner: "Ubuntu 22.04 LTS"   # text shown before the password prompt
+    ban_on_nmap: false                # true bans a client that completes key exchange
+    kex:
+      - curve25519-sha256@libssh.org
+      - ecdh-sha2-nistp256
+      - diffie-hellman-group14-sha256
+      - diffie-hellman-group16-sha512
+    ciphers:
+      - aes128-ctr
+      - aes256-ctr
+      - aes128-gcm@openssh.com
+      - aes256-gcm@openssh.com
+    macs:
+      - hmac-sha2-256
+      - hmac-sha2-512
+    host_keys:
+      - rsa-sha2-512
+      - rsa-sha2-256
+    compression:
+      - none
 
 alert_handlers:
   - type: commandline

@@ -5,7 +5,7 @@
 
 ---
 
-**PyBearTrap (Python Edition)** is a modern, lightweight, asynchronous network defense utility and honeypot inspired by the original Ruby-based BearTrap. Written in Python 3.9+ using `asyncio`, it opens trigger ports on the host that emulate legitimate services (e.g., FTP) to detect scanners, brute-force attacks, and unauthorized interactions, automatically blacklisting offending IP addresses via `iptables` or system commands.
+**PyBearTrap (Python Edition)** is a modern, lightweight, asynchronous network defense utility and honeypot inspired by the original Ruby-based BearTrap. Written in Python 3.9+ using `asyncio`, it opens trigger ports on the host that emulate legitimate services (FTP, Telnet, SSH) to detect scanners, brute-force attacks, and unauthorized interactions, automatically blacklisting offending IP addresses via `iptables` or system commands.
 
 Inspired by: https://github.com/tbennett6421/Beartrap
 
@@ -46,6 +46,29 @@ triggers:
     port: 2121
     banner: "220 (vsFTPd 3.0.3)\r\n"
     ban_on_nmap: false
+  - type: telnet
+    host: "0.0.0.0"
+    port: 2323
+    banner: "Ubuntu 22.04 LTS"
+    hostname: "localhost"
+    ban_on_nmap: false
+  - type: ssh
+    host: "0.0.0.0"
+    port: 2222
+    banner: "SSH-2.0-OpenSSH_8.9p1"
+    auth_banner: "Ubuntu 22.04 LTS"
+    ban_on_nmap: false
+    kex:
+      - curve25519-sha256@libssh.org
+      - diffie-hellman-group14-sha256
+    ciphers:
+      - aes128-ctr
+      - aes256-ctr
+    macs:
+      - hmac-sha2-256
+    host_keys:
+      - rsa-sha2-512
+      - rsa-sha2-256
 
 alert_handlers:
   - type: commandline

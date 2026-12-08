@@ -4,7 +4,7 @@
 
 ---
 
-**PyBearTrap (Python Edition)** — это современная, легкая, асинхронная утилита сетевой защиты и ловушка (honeypot), созданная по мотивам оригинального проекта BearTrap на Ruby. Написанная на Python 3.9+ с использованием `asyncio`, она открывает на хосте триггерные порты, эмулирующие легитимные сервисы (например, FTP). Это позволяет обнаруживать сканеры, перебор паролей (брутфорс) и несанкционированные взаимодействия, автоматически добавляя IP-адреса нарушителей в черный список через `iptables` или системные команды.
+**PyBearTrap (Python Edition)** — это современная, легкая, асинхронная утилита сетевой защиты и ловушка (honeypot), созданная по мотивам оригинального проекта BearTrap на Ruby. Написанная на Python 3.9+ с использованием `asyncio`, она открывает на хосте триггерные порты, эмулирующие легитимные сервисы (FTP, Telnet, SSH). Это позволяет обнаруживать сканеры, перебор паролей (брутфорс) и несанкционированные взаимодействия, автоматически добавляя IP-адреса нарушителей в черный список через `iptables` или системные команды.
 
 Основано на идее: https://github.com/tbennett6421/Beartrap
 
@@ -43,6 +43,29 @@ triggers:
     port: 2121
     banner: "220 (vsFTPd 3.0.3)\r\n"
     ban_on_nmap: false
+  - type: telnet
+    host: "0.0.0.0"
+    port: 2323
+    banner: "Ubuntu 22.04 LTS"
+    hostname: "localhost"
+    ban_on_nmap: false
+  - type: ssh
+    host: "0.0.0.0"
+    port: 2222
+    banner: "SSH-2.0-OpenSSH_8.9p1"
+    auth_banner: "Ubuntu 22.04 LTS"
+    ban_on_nmap: false
+    kex:
+      - curve25519-sha256@libssh.org
+      - diffie-hellman-group14-sha256
+    ciphers:
+      - aes128-ctr
+      - aes256-ctr
+    macs:
+      - hmac-sha2-256
+    host_keys:
+      - rsa-sha2-512
+      - rsa-sha2-256
 
 alert_handlers:
   - type: commandline

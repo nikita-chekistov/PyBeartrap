@@ -4,6 +4,8 @@ import yaml
 import logging
 from handlers.commandline import CommandlineHandler
 from triggers.ftp import FTPTrigger
+from triggers.telnet import TelnetTrigger
+from triggers.ssh import SSHTrigger
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,6 +31,10 @@ class BearTrap:
         for t_cfg in self.config.get("triggers", []):
             if t_cfg.get("type") == "ftp":
                 self.triggers.append(FTPTrigger(t_cfg, self.got_alert))
+            elif t_cfg.get("type") == "telnet":
+                self.triggers.append(TelnetTrigger(t_cfg, self.got_alert))
+            elif t_cfg.get("type") == "ssh":
+                self.triggers.append(SSHTrigger(t_cfg, self.got_alert))
 
     async def got_alert(self, ip: str):
         # Dont ban multiple times in case of series of requests
